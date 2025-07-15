@@ -24,3 +24,4 @@ const getDB = () => {
 };
 
 module.exports = { ConnectDB, getDB };
+

@@ -5,9 +5,9 @@ const insertOne = async (userData) => {
   return dbInstance.collection("users").insertOne(userData);
 };
 
-const findUser = async ({ email }) => {
+const findUser = async (payload) => {
   const dbInstance = db.getDB();
-  return dbInstance.collection("users").findOne({ email});
+  return dbInstance.collection("users").findOne(payload);
 };
 
 const updateToken = async (email, authToken) => {
@@ -15,8 +15,14 @@ const updateToken = async (email, authToken) => {
   return dbInstance.collection("users").updateOne({email}, {$set: {authToken}});
 }
 
+const findUserByAuthToken = async (authToken) =>{
+  const dbInstance = db.getDB();
+  return dbInstance.collection("users").findOne({authToken});
+}
+
 module.exports = {
   insertOne,
   findUser,
   updateToken,
+  findUserByAuthToken
 };

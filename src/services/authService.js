@@ -1,4 +1,4 @@
-const {v4: uuidv4} = require("uuidv4")
+const {v4: uuidv4} = require("uuid")
 const authModel = require("../models/users");
 
 const signUpUser = async ({userName, mobNo, email, password, address, role}) => {
@@ -24,4 +24,5 @@ const loginUser = async ({email, password}) => {
   await authModel.updateToken(email, authToken);
   return authToken;
 };
+
 module.exports = { signUpUser, loginUser };

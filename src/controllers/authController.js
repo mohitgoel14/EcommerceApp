@@ -13,8 +13,7 @@ const signUp = async (req, res, next) => {
 
 const login = async (req, res, next) => {
   try {
-    const { email, password } = req.body;
-    const result = await authService.loginUser(email, password);
+    const result = await authService.loginUser(req.body);
     console.log(result);
     res.status(200).json(result);
   } catch (error) {

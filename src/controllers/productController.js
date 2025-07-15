@@ -2,7 +2,7 @@ const productService = require("../services/productService");
 
 const addProduct = async (req, res, next) => {
   try {
-    const result = productService.addProduct(req.body);
+    const result = await productService.addProduct(req.body);
     console.log(result);
     res.status(200).json(result);
   } catch (error) {
@@ -13,13 +13,46 @@ const addProduct = async (req, res, next) => {
 
 const updateProduct = async (req, res, next) => {
   try {
-    const result = productService.updateProduct(req.body);
+    const result = await productService.updateProduct(req.body);
     console.log(result);
     res.status(200).json(result);
   } catch (error) {
     console.log(error);
-    res.status(400).json({ error: "Error in Updating Product", error });
+    res.status(400).json({ message: "Error in Updating Product", error });
   }
 };
 
-module.exports = { addProduct, updateProduct };
+const deleteProduct = async (req, res, next) => {
+  try {
+    const result = await productService.deleteProduct(req.body);
+    console.log(result);
+    res.status(200).json(result);
+  } catch (error) {
+    console.log(error);
+    res.status(400).json({ message: "Error in Deleting Product", error });
+  }
+};
+
+
+
+const getProductByUserID = async (req, res, next) => {
+  try {
+    const result = await productService.getProductByUserID(req.body);
+    console.log(result);
+    res.status(200).json(result);
+  } catch (error) {
+    console.log(error);
+    res
+      .status(400)
+      .json({ message: "Error in Getting Product By USERID", error });
+  }
+};
+
+module.exports = {
+  addProduct,
+  updateProduct,
+  deleteProduct,
+  getProduct,
+  getProductByUserID,
+};
+
