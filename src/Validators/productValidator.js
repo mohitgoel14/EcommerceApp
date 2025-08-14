@@ -1,111 +1,132 @@
 const joi = require("joi");
+const logger = require("../utils/logger");
+const constant = require("../constants");
 
 const addProductSchema = joi.object({
   productName: joi.string().required(),
-  desc: joi.string().required(),
-  price: joi.string().required(),
+  desc: joi.string().min(50).required(),
+  price: joi.number().greater(0).required(),
   quantity: joi.string().required(),
   image: joi.string().uri().required(),
   discount: joi.string().required(),
-  userID: joi.string().required(),
+  authorization: joi.string().required(),
 });
 
 const addProduct = async (req, res, next) => {
   try {
-    const result = addProductSchema.validate(req.body);
+    const payload = {
+      authorization: req.headers["authorization"],
+      ...req.body,
+    };
+    const result = addProductSchema.validate(payload);
     if (result.error) {
-      console.log(result.error);
-      res.status(400).json({ error: result.error });
+      throw new Error(result.error);
     } else {
-      console.log("validate Passed");
+      logger.info("Validation Passed ");
+      next();
     }
-    next();
   } catch (error) {
-    res.status(400).json({ error: error.details[0].message });
+    logger.error("Unexpected error in Validation ", { error: error.message });
+    res.status(400).json({
+      error:
+        error?.details?.[0]?.message ||
+        error?.message ||
+        constant.ERROR_MESSAGES.UNEXPECTED_ERROR_ERROR,
+    });
   }
 };
 
 const updateProductSchema = joi.object({
   _id: joi.string().required(),
   productName: joi.string().optional(),
-  desc: joi.string().optional(),
-  price: joi.string().optional(),
+  desc: joi.string().min(50).optional(),
+  price: joi.number().greater(0).optional(),
   quantity: joi.string().optional(),
   image: joi.string().uri().optional(),
   discount: joi.string().optional(),
-  userID: joi.string().required(),
+  authorization: joi.string().required(),
 });
 
 const updateProduct = async (req, res, next) => {
   try {
-    const result = updateProductSchema.validate(req.body);
+    const payload = {
+      authorization: req.headers["authorization"],
+      _id: req.headers["_id"],
+      ...req.body,
+    };
+    const result = updateProductSchema.validate(payload);
     if (result.error) {
-      console.log(result.error);
-      res.status(400).json({ error: result.error });
+      throw new Error(result.error);
     } else {
-      console.log("validate Passed");
+      logger.info("Validation Passed");
+      next();
     }
-    next();
   } catch (error) {
-    res.status(400).json({ error: error.details[0].message });
+    logger.error(constant.ERROR_MESSAGES.UNEXPECTED_ERROR_IN_VALIDATION, {
+      error: error.message,
+    });
+    res.status(400).json({
+      error:
+        error?.details?.[0]?.message ||
+        error?.message ||
+        constant.ERROR_MESSAGES.UNEXPECTED_ERROR_ERROR,
+    });
   }
 };
 
 const deleteProductSchema = joi.object({
   _id: joi.string().required(),
+  authorization: joi.string().required(),
 });
 
 const deleteProduct = async (req, res, next) => {
   try {
-    const result = deleteProductSchema.validate(req.body);
+    const payload = {
+      _id: req.headers["_id"],
+      authorization: req.headers["authorization"],
+    };
+    const result = deleteProductSchema.validate(payload);
     if (result.error) {
-      console.log(result.error);
-      res.status(400).json({ error: result.error });
+      throw new Error(result.error);
     } else {
-      console.log("validate Passed");
+      logger.info("Validation Passes");
+      next();
     }
-    next();
   } catch (error) {
-    res.status(400).json({ error: error.details[0].message });
-  }
-};
-
-const getProductSchema = joi.object({
-  userID: joi.string().required(),
-});
-
-const getProduct = async (req, res, next) => {
-  try {
-    const result = getProductSchema.validate(req.query);
-    if (result.error) {
-      console.log(result.error);
-      res.status(400).json({ error: result.error });
-    } else {
-      console.log("validation Passed");
-    }
-    next();
-  } catch (error) {
-    res.status(400).json({ error: error.details[0].message });
+    logger.error("Unexpected Error in Validation", { error: error.message });
+    res.status(400).json({
+      error:
+        error?.details?.[0]?.message ||
+        error?.message ||
+        constant.ERROR_MESSAGES.UNEXPECTED_ERROR_ERROR,
+    });
   }
 };
 
 const getProductByUserIDSchema = joi.object({
-  userID: joi.string().required(),
-  role: joi.string().required(),
+  authorization: joi.string().required(),
 });
 
 const getProductByUserID = async (req, res, next) => {
   try {
-    const result = getProductByUserIDSchema.validate(req.body);
+    const payload = {
+      authorization: req.headers["authorization"],
+    };
+    const result = getProductByUserIDSchema.validate(payload);
     if (result.error) {
-      console.log(result.error);
-      res.status(400).json({ error: result.error });
+      throw new Error(result.error);
     } else {
-      console.log("validation Passed");
+      logger.info("Validation Passed");
+      next();
     }
-    next();
   } catch (error) {
-    res.status(400).json({ error: error.details[0].message });
+    logger.error("Unexpected error in Vlaidation ", { error: error.message });
+    res.status(400).json({
+      error:
+        error?.details?.[0]?.message ||
+        error?.message ||
+        constant.ERROR_MESSAGES.UNEXPECTED_ERROR_ERROR,
+    });
   }
 };
 
@@ -113,6 +134,5 @@ module.exports = {
   addProduct,
   updateProduct,
   deleteProduct,
-  getProduct,
-  getProductByUserID
+  getProductByUserID,
 };

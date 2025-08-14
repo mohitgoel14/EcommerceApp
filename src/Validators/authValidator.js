@@ -1,4 +1,5 @@
 const joi = require("joi");
+const logger = require("../utils/logger");
 
 const signUpSchema = joi.object({
   userName: joi.string().required(),
@@ -20,23 +21,15 @@ const signUpSchema = joi.object({
   role: joi.string().required(),
 });
 
-const signUp = (req, res, next) => {
-  const response = {
-    userName: req.body.userName,
-    mobNo: req.body.mobNo,
-    email: req.body.email,
-    password: req.body.password,
-    role: req.body.role,
-    address: req.body.address,
-  };
-  const result = signUpSchema.validate(response); 
+const signUp = (req, res, next) => {  
+  const result = signUpSchema.validate(req.body); 
   if (result.error) {
     console.log(result.error);
     res.status(400).json({ error: result.error });
   } else {
-    console.log("validate Passed");
+    logger.info("Validation Passed");
+    next();
   }
-  next();
 };
 
 const loginSchema = joi.object({
@@ -56,17 +49,13 @@ const loginSchema = joi.object({
 });
 
 const login = (req, res, next) => {
-  const response = {
-    email: req.body.email,
-    password: req.body.password,
-  };
-  const result = loginSchema.validate(response);
+  const result = loginSchema.validate(req.body);
   if (result.error) {
     console.log(result.error);
     res.status(400).json({ error: result.error });
   } else {
-    console.log("validate Passed");
+    logger.info("Validation Passed");
+    next();
   }
-  next();
 };
 module.exports = { signUp, login };

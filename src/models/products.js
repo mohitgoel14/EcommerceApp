@@ -1,5 +1,6 @@
 const { ObjectId } = require("mongodb");
 const db = require("../config/db");
+const constant = require("../constants");
 
 const addProduct = async (productData) => {
   const dbInstance = db.getDB();
@@ -7,19 +8,24 @@ const addProduct = async (productData) => {
   return result;
 };
 
-const updateProduct = async (payload) => {
+const findProductById = async (_id) => {
+  const dbInstance = db.getDB();
+  const result = await dbInstance
+    .collection("products")
+    .findOne({ _id: new ObjectId(_id) });
+  return result;
+};
+
+const updateProduct = async (payload, _id) => {
   const dbInstance = db.getDB();
   const filter = {
-    _id: new ObjectId(payload._id),
-    userID: payload.userID,
+    _id: new ObjectId(_id),
   };
-  delete payload._id;
-  delete payload.userID;
   const result = await dbInstance.collection("products").updateOne(filter, {
     $set: { ...payload },
   });
   if (result.modifiedCount === 0 || result.matchedCount === 0) {
-    throw new Error("Product Not Found");
+    throw new Error(constant.ERROR_MESSAGES.PRODUCT_NOT_FOUND);
   }
   return result;
 };
@@ -29,6 +35,7 @@ const deleteProduct = async (payload) => {
   const result = await dbInstance.collection("products").deleteOne({
     _id: new ObjectId(payload._id),
   });
+  return result;
 };
 
 const getProduct = async () => {
@@ -37,11 +44,20 @@ const getProduct = async () => {
   return result;
 };
 
-const getProductByUserID = async (userId) => {
+const getProductByUserID = async (userID) => {
   const dbInstance = db.getDB();
-  const result = await dbInstance.collection("products").find({ userId }).toArray();
+  const result = await dbInstance
+    .collection("products")
+    .find({ userID })
+    .toArray();
   return result;
 };
 
-
-module.exports = { addProduct, updateProduct, deleteProduct, getProduct,getProductByUserID };
+module.exports = {
+  addProduct,
+  updateProduct,
+  deleteProduct,
+  getProduct,
+  getProductByUserID,
+  findProductById,
+};
