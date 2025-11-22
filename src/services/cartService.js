@@ -2,6 +2,7 @@ const { ObjectId } = require("mongodb");
 const cartModel = require("../models/cart");
 const productModel = require("../models/products");
 const logger = require("../utils/logger");
+const redisUtil = require("../utils/redisUtils");
 
 const addToCart = async (payload) => {
   logger.info("Paylod form cartService", payload);
@@ -43,8 +44,25 @@ const addToCart = async (payload) => {
 
 const getCart = async (user) => {
   logger.info("GET CART SERVICE", user);
+
   const userID = user._id.toString();
-  return cartModel.getCart({ userID });
+
+  const data = await redisUtil.get(userID);
+  if (data) {
+    logger.info("data found in redis");
+    return JSON.parse(data);
+  }
+
+  logger.info("data not found in redis");
+
+  const cartData = await cartModel.getCart({ userID });
+
+  await redisUtil.set(userID, JSON.stringify(cartData));
+  await redisUtil.expire(userID, constants.REDIS_EXPIRY_TIMES.ONE_HOUR);
+
+  logger.info("result saved in redis");
+
+  return cartData;
 };
 
 const updateCart = async (payload) => {
@@ -52,7 +70,7 @@ const updateCart = async (payload) => {
   const userID = payload.user._id.toString();
   const quantity = payload.body.quantity;
   const cartId = payload.body.cartId;
-  const cartProduct = await cartModel.getCart({ _id: new ObjectId(cartId)});
+  const cartProduct = await cartModel.getCart({ _id: new ObjectId(cartId) });
   if (!cartProduct || cartProduct.length === 0) {
     throw new Error("No Product found in cart for this ID!!");
   }
@@ -79,6 +97,7 @@ const updateCart = async (payload) => {
 
   if (quantity === "0") {
     const result = cartModel.deleteCart(cartId);
+    await redisUtil.del(userID);
     return result;
   }
 
